@@ -9,12 +9,18 @@ import UIKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
+    // MARK: - PROPERTIE
+    
     var window: UIWindow?
+    let container = AppContainer()
 
-
+    // MARK: - METHOD
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-        guard let _ = (scene as? UIWindowScene) else { return }
+        guard let windowsScene = (scene as? UIWindowScene) else { return }
+        let window = UIWindow(windowScene: windowsScene)
+        window.rootViewController = container.makeUserViewController()
+        window.makeKeyAndVisible()
+        self.window = window
     }
-
 }
 
