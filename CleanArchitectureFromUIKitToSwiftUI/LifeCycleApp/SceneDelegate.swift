@@ -18,7 +18,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowsScene = (scene as? UIWindowScene) else { return }
         let window = UIWindow(windowScene: windowsScene)
-        window.rootViewController = container.makeUserViewController()
+        let navigationController = UINavigationController()
+        let appContainer = AppContainer()
+        let coordinator = AppCoordinator(navigationController: navigationController, container: appContainer)
+        coordinator.start()
+        window.rootViewController = navigationController
         window.makeKeyAndVisible()
         self.window = window
     }

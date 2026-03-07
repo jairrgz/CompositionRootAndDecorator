@@ -9,6 +9,9 @@ SceneDelegate
 AppContainer (Composition Root)
       │
       ▼
+AppCoordinator (Navigation)
+      │
+      ▼
 UserViewController
       │
       ▼
@@ -31,6 +34,7 @@ APIClient
 # SOLID principles applied
 
 ## Single Responsability (S)
+// Coordinator -> Navigation
 // ViewController -> UI
 // ViewModel -> Logic presentation
 // Service -> Business logic
