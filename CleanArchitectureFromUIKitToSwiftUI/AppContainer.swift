@@ -18,12 +18,12 @@ final class AppContainer {
     }
     
     // MARK: - METHOD
-    func makeUserViewController() -> UserViewController {
+
+    func makeUserView() -> UserView {
         let service = UserService(apiClient: apiClient)
         let cached = CachingUserServiceDecorator(decoratee: service)
         let logged = LoggUserServiceDecorator(decoratee: cached)
         let viewModel = UserViewModel(service: logged)
-        let viewController = UserViewController(viewModel: viewModel)
-        return viewController
+        return UserView(viewModel: viewModel)
     }
 }

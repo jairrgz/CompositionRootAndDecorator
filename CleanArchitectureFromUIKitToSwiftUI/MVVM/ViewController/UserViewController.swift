@@ -1,77 +1,84 @@
 //
-//  UserViewController.swift
+//  UserView.swift
 //  CleanArchitectureFromUIKitToSwiftUI
 //
 //  Created by Jair Ramírez-Gaston on 6/03/26.
 //
 
-import UIKit
+import SwiftUI
 
-final class UserViewController: UIViewController {
+struct UserView: View {
 
     // MARK: - PROPERTIES
-    
-    private let viewModel: UserViewModel
-    private let label = UILabel()
-    private let button = UIButton(type: .system)
+    @State private var viewModel: UserViewModel
 
-    // MARK: - DESINATED INITIALIZER
+    // MARK: - DESIGNATED INITIALIZER
     init(viewModel: UserViewModel) {
-        self.viewModel = viewModel
-        super.init(nibName: nil, bundle: nil)
+        _viewModel = State(initialValue: viewModel)
     }
 
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        view.backgroundColor = .lightGray
-        setupUI()
-    }
-
-    private func setupUI() {
-        setupConfigurationViews()
-        activateConstrains()
-    }
-    
-    private func setupConfigurationViews() {
-        label.translatesAutoresizingMaskIntoConstraints = false
-        button.translatesAutoresizingMaskIntoConstraints = false
-        button.setTitle("Load User", for: .normal)
-        button.addTarget(self, action: #selector(loadUser), for: .touchUpInside)
-        view.addSubview(label)
-        view.addSubview(button)
-    }
-    
-    private func activateConstrains() {
-        NSLayoutConstraint.activate([
-            label.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            button.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 20),
-            button.centerXAnchor.constraint(equalTo: view.centerXAnchor)
-        ])
-    }
-
-    @objc private func loadUser() {
-        let user = viewModel.loadUser()
-        label.text = user
+    // MARK: - BODY
+    var body: some View {
+        VStack(spacing: 20) {
+            Text(viewModel.userName)
+                .font(.headline)
+            Button("Load User") {
+                viewModel.loadUser()
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.lightGray))
     }
 }
 
 // MARK: - PREVIEW
-import SwiftUI
 
-final class UserServiceMock: UserServiceProtocol {
+// MOCKS
+private final class UserServiceMock: UserServiceProtocol {
     func getUser() -> String {
         "Jair Ramirez-Gaston Zuloeta"
     }
 }
 
-#Preview {
-    let service = UserServiceMock()
-    let viewModel = UserViewModel(service: service)
-    UserViewController(viewModel: viewModel)
+private final class MockLoggUserServiceDecorator: UserServiceProtocol {
+    private let decoratee: UserServiceProtocol
+    
+    init(decoratee: UserServiceProtocol) {
+        self.decoratee = decoratee
+    }
+    
+    func getUser() -> String {
+        print("MOCK [LOG] getUser() called")
+        let result = decoratee.getUser()
+        print("MOCK [LOG] getUser() returned: \(result)")
+        return result
+    }
 }
 
+private final class MockCachingUserServiceDecorator: UserServiceProtocol {
+    private let decoratee: UserServiceProtocol
+    private var cachedUser: String?
+    
+    init(decoratee: UserServiceProtocol) {
+        self.decoratee = decoratee
+    }
+    
+    func getUser() -> String {
+        if let cached = cachedUser {
+            print("MOCK [CACHE] Returning cached user")
+            return cached
+        }
+        let result = decoratee.getUser()
+        cachedUser = result
+        return result
+    }
+    
+}
+
+#Preview {
+    let service = UserServiceMock()
+    let cache = MockCachingUserServiceDecorator(decoratee: service)
+    let logg = MockLoggUserServiceDecorator(decoratee: cache)
+    let viewModel = UserViewModel(service: logg)
+    UserView(viewModel: viewModel)
+}
